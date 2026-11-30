@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: CC-PDM-1.0
 /*
 ** Ice 2_40 depacker, universal C version
 ** function is reentrand and thread safe

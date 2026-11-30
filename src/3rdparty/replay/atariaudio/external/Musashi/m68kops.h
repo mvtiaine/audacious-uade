@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #ifndef M68KOPS__HEADER
 #define M68KOPS__HEADER
 

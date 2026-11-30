@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: CC-PDM-1.0
 //-----------------------------------------------------------------------------
 //	LZH depacking routine
 //	Original LZH code by Haruhiko Okumura (1991) and Kerwin F. Medina (1996)
