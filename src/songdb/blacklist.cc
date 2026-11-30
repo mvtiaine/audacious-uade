@@ -21,8 +21,6 @@ const set<string> extension_blacklist ({
     ".dux", // GT Game Systems
     ".mxtx", // MaxTrax
     ".spm", // Stonetracker
-    // Not amiga
-    ".ym", // YM
     // Sample etc. files
     ".instr",".x",".set",".ins",".nt",".as",".ip",".l",".n",".ssd",".sps",".smp",".smpl",
     // aminet etc. hack to speedup playlist population with content based detection

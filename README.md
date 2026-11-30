@@ -32,11 +32,7 @@ Songdb tools are at https://github.com/mvtiaine/audacious-uade-tools
 - Preprocessed database for song lengths and author/album/publisher/year meta data, with almost 480000 entries
 - Player independent songend detection (similar to "deep songend scan" option in DeliPlayer for Windows)
 - Preferences UI for configuring UADE playback options etc.
-- Custom fork of UADE (https://gitlab.com/mvtiaine/uade) including support for additional formats and platforms not (yet) supported in official UADE releases:
-  - Face The Music
-  - OctaMED Soundstudio / MMD3
-  - Protracker4 / Protracker IFF
-  - Support for AmigaOS (and related), Windows (MSYS2/MinGW), ...
+- Custom fork of UADE (https://gitlab.com/mvtiaine/uade) with support for AmigaOS (and related), Windows (MSYS2/MinGW), ...
 - MED4 sng+samples format support via MED4->MMD0 conversion
 - DigiBooster 3 and DigiBooster Pro 2 support (http://www.digibooster.de/)
 - HivelyTracker support (http://www.hivelytracker.co.uk/)
@@ -48,6 +44,7 @@ Songdb tools are at https://github.com/mvtiaine/audacious-uade-tools
   - Note: older ProTrekkr mods may play incorrectly
 - NoiseTrekker 2 support based on sources from the final release
 - Farbrausch's V2 synthesizer / .v2m support (https://github.com/spheenik/v2redux/)
+- AtariAudio (SNDH/YM) support (https://github.com/arnaud-carre/AtariAudio)
 - libopenmpt support (optional) (https://lib.openmpt.org/libopenmpt/)
 - libxmp support (optional) (https://xmp.sourceforge.net/)
 

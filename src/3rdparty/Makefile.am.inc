@@ -131,6 +131,47 @@ noinst_LTLIBRARIES += 3rdparty/replay/libreplay_v2redux.la
 3rdparty/replay/v2redux/% : CXXFLAGS += -Wno-unused -Wno-sign-compare -Wno-gnu-anonymous-struct -Wno-comment -Wno-pedantic -Wno-misleading-indentation -Wno-implicit-fallthrough -Wno-unknown-warning -Wno-unknown-warning-option
 endif
 
+if PLAYER_atariaudio
+noinst_LTLIBRARIES += 3rdparty/replay/libreplay_atariaudio.la
+3rdparty_libreplay_la_LIBADD += 3rdparty/replay/libreplay_atariaudio.la
+
+3rdparty_replay_libreplay_atariaudio_la_SOURCES = \
+    3rdparty/replay/atariaudio/AtariAudio.h \
+    3rdparty/replay/atariaudio/AtariAudioRenderer.h \
+    3rdparty/replay/atariaudio/AtariAudioRenderer.cpp \
+    3rdparty/replay/atariaudio/AtariMachine.h \
+    3rdparty/replay/atariaudio/AtariMachine.cpp \
+    3rdparty/replay/atariaudio/Blitter.h \
+    3rdparty/replay/atariaudio/Blitter.cpp \
+    3rdparty/replay/atariaudio/Mk68901.h \
+    3rdparty/replay/atariaudio/Mk68901.cpp \
+    3rdparty/replay/atariaudio/SndhRenderer.h \
+    3rdparty/replay/atariaudio/SndhRenderer.cpp \
+    3rdparty/replay/atariaudio/SteDac.h \
+    3rdparty/replay/atariaudio/SteDac.cpp \
+    3rdparty/replay/atariaudio/YmRenderer.h \
+    3rdparty/replay/atariaudio/YmRenderer.cpp \
+    3rdparty/replay/atariaudio/timedb.h \
+    3rdparty/replay/atariaudio/timedb.cpp \
+    3rdparty/replay/atariaudio/ym2149_tables.h \
+    3rdparty/replay/atariaudio/ym2149c.h \
+    3rdparty/replay/atariaudio/ym2149c.cpp \
+    3rdparty/replay/atariaudio/ym2data.h \
+    3rdparty/replay/atariaudio/external/ice_24.h \
+    3rdparty/replay/atariaudio/external/ice_24.cpp \
+    3rdparty/replay/atariaudio/external/lzh.h \
+    3rdparty/replay/atariaudio/external/lzh.cpp \
+    3rdparty/replay/atariaudio/external/timedb.inc.h \
+    3rdparty/replay/atariaudio/external/Musashi/m68k.h \
+    3rdparty/replay/atariaudio/external/Musashi/m68k.cpp \
+    3rdparty/replay/atariaudio/external/Musashi/m68kconf.h \
+    3rdparty/replay/atariaudio/external/Musashi/m68kcpu.h \
+    3rdparty/replay/atariaudio/external/Musashi/m68kcpu.cpp \
+    3rdparty/replay/atariaudio/external/Musashi/m68kops.h \
+    3rdparty/replay/atariaudio/external/Musashi/m68kops.cpp \
+    3rdparty/replay/atariaudio/external/Musashi/m68k_func.inc
+endif
+
 if PLAYER_noisetrekker2
 noinst_LTLIBRARIES += 3rdparty/replay/libreplay_noisetrekker2.la
 3rdparty_libreplay_la_LIBADD += 3rdparty/replay/libreplay_noisetrekker2.la
@@ -265,6 +306,10 @@ EXTRA_DIST += \
     3rdparty/replay/st23play/st23play.c \
     3rdparty/replay/v2redux/LICENSE \
     3rdparty/replay/v2redux/README.md \
+    3rdparty/replay/atariaudio/LICENSE \
+    3rdparty/replay/atariaudio/README.md \
+    3rdparty/replay/atariaudio/external/Musashi/readme.txt \
+    3rdparty/replay/atariaudio/external/Musashi/history.txt \
     3rdparty/replay/noisetrekker2/whatisnew.txt \
     3rdparty/replay/noisetrekker2/file_id.diz \
     3rdparty/replay/noisetrekker2/readme.txt \

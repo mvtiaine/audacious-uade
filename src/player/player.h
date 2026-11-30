@@ -43,6 +43,7 @@ constexpr int MAX_SILENCE = 3000;
     st3play, \
     it2play, \
     v2redux, \
+    atariaudio, \
     uade, \
     ft2play, \
     libopenmpt, \
