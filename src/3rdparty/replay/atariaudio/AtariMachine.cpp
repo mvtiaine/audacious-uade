@@ -115,7 +115,7 @@ unsigned int  AtariMachine::memRead8(unsigned int address)
 
 unsigned int  AtariMachine::memRead16(unsigned int address)
 {
-	assert(0 == (address & 1));
+	// assert(0 == (address & 1)); // audacious-uade: avoid crash with Wangler_John/Killing_Time.sndh
 	assert(0 == (address & 0xff000000));
 	uint16_t r = ~0;
 	if (address < kAtariMachineRamSize - 1)
@@ -186,7 +186,7 @@ void AtariMachine::memWrite8(unsigned int address, unsigned int value)
 
 void AtariMachine::memWrite16(unsigned int address, unsigned int value)
 {
-	assert(0 == (address & 1));
+	// assert(0 == (address & 1)); // audacious-uade: avoid crash with Unknown_Composer/Digit_Tracker/Nice_One.sndh
 	assert(0 == (address & 0xff000000));
 	if (address < kAtariMachineRamSize - 1)
 	{
