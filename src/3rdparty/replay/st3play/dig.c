@@ -493,6 +493,10 @@ bool zplaysong(int16_t order)
 		audio.bpm2SamplesPerTickFrac[i] = (uint32_t)samplesPerTick64;
 	}
 
+	// audacious-uade: fix infinite loop with SB when init bpm <= 0x20
+	audio.samplesPerTickInt = audio.bpm2SamplesPerTickInt[125];
+	audio.samplesPerTickFrac = audio.bpm2SamplesPerTickFrac[125];
+
 	loadheaderparms();
 	initmodule();
 	loadheaderpans();
