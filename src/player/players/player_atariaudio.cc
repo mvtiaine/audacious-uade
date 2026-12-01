@@ -29,10 +29,10 @@ constexpr size_t mixBufSize(const int frequency) noexcept {
     return 4 * (frequency / 50 + (frequency % 50 != 0 ? 1 : 0));
 }
 
-// is_our_file may receive only a truncated prefix of large files; don't depack LZH beyond this
-constexpr size_t MAX_LZH_FILE_SIZE = 256 * 1024;
-// sanity cap on the LZH header's claimed decompressed size (real YM files decompress to <1MB)
-constexpr size_t MAX_LZH_DECOMPRESSED_SIZE = 8 * 1024 * 1024;
+// is_our_file may receive only a truncated prefix of large files; don't depack beyond this
+constexpr size_t MAX_PACKED_FILE_SIZE = 256 * 1024;
+// sanity cap on a packer header's claimed decompressed size (real files decompress to <1MB)
+constexpr size_t MAX_DECOMPRESSED_SIZE = 8 * 1024 * 1024;
 
 bool is_sndh_magic(const char *p) noexcept {
     return p[0] == 0x60 && memcmp(p + 12, "SNDH", 4) == 0;
@@ -43,17 +43,39 @@ bool is_ym_magic(const char *p) noexcept {
 }
 
 // ICE! depacks backwards, so the start of the depacked SNDH (including its "SNDH" magic at
-// depacked offset 12) is emitted as near-literal bytes just after the 12-byte ICE! header.
-// Scan a small window for the literal to confirm it is a packed SNDH and not arbitrary data.
-bool is_ice_packed_sndh(const char *buf, size_t bufsize) noexcept {
+// depacked offset 12) is often emitted as near-literal bytes just after the 12-byte ICE! header.
+// Fast path: scan a small window for the literal. But interleaved control bytes can split the
+// magic, so fall back to depacking and checking the real SNDH header. To avoid false positives
+// on arbitrary ICE! archives, the depack path only runs for .sndh / sndh.* filenames and only
+// when the whole file is available (large files may be truncated to the probe window).
+bool is_sndh_filename(const char *path) noexcept {
+    if (!path) return false;
+    string base = split(path, "/").back();
+    transform(base.begin(), base.end(), base.begin(), ::tolower);
+    return ends_with(base, ".sndh") || starts_with(base, "sndh.");
+}
+
+bool is_ice_packed_sndh(const char *path, const char *buf, size_t bufsize, size_t filesize) noexcept {
     constexpr size_t header = 12; // "ICE!" + packed size + original size
     constexpr size_t window = 32; // observed "SNDH" at offset 0x14-0x16
-    if (bufsize <= header + 4) return false;
-    const size_t last = bufsize - 4 < header + window ? bufsize - 4 : header + window;
-    for (size_t i = header; i <= last; i++) {
-        if (memcmp(buf + i, "SNDH", 4) == 0) return true;
+    if (bufsize > header + 4) {
+        const size_t last = bufsize - 4 < header + window ? bufsize - 4 : header + window;
+        for (size_t i = header; i <= last; i++) {
+            if (memcmp(buf + i, "SNDH", 4) == 0) return true;
+        }
     }
-    return false;
+    // fast path missed; depack and verify the actual SNDH header
+    if (!is_sndh_filename(path)) return false;
+    if (filesize > MAX_PACKED_FILE_SIZE) return false; // buffer may be truncated, can't depack reliably
+    auto *src = const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(buf));
+    const long origsize = ice_24_origsize(src);
+    if (origsize <= 16 || static_cast<size_t>(origsize) > MAX_DECOMPRESSED_SIZE) return false;
+    auto *out = static_cast<char *>(AtariAudioMalloc(static_cast<size_t>(origsize)));
+    if (!out) return false;
+    const long csize = ice_24_depack(src, reinterpret_cast<unsigned char *>(out));
+    const bool ok = csize == origsize && is_sndh_magic(out);
+    AtariAudioFree(out);
+    return ok;
 }
 
 // LZH is real LZ compression so the magic is not visible in the packed stream; depack and
@@ -69,9 +91,9 @@ bool is_ym_filename(const char *path) noexcept {
 
 bool is_lzh_packed_ym(const char *path, const char *buf, size_t bufsize, size_t filesize) noexcept {
     if (!is_ym_filename(path)) return false;
-    if (filesize > MAX_LZH_FILE_SIZE) return false; // buffer may be truncated, can't depack reliably
+    if (filesize > MAX_PACKED_FILE_SIZE) return false; // buffer may be truncated, can't depack reliably
     if (!LzhDepacker::IsLzhPacked(buf, static_cast<uint32_t>(bufsize))) return false;
-    if (static_cast<uint32_t>(*reinterpret_cast<const le_uint32_t *>(buf + 11)) > MAX_LZH_DECOMPRESSED_SIZE) return false; // sanity cap on decompressed size
+    if (static_cast<uint32_t>(*reinterpret_cast<const le_uint32_t *>(buf + 11)) > MAX_DECOMPRESSED_SIZE) return false; // sanity cap on decompressed size
     LzhDepacker lzh;
     uint32_t outsize = 0;
     void *out = lzh.Unpack(buf, static_cast<uint32_t>(bufsize), outsize);
@@ -90,7 +112,7 @@ bool probe_atari(const char *path, const char *buf, size_t bufsize, size_t files
     if (memcmp(buf + 4, "LeOnArD!", 8) == 0) return true;
     if (is_ym_magic(buf)) return true;
     if (ice_24_header(const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(buf)))) {
-        return is_ice_packed_sndh(buf, bufsize);
+        return is_ice_packed_sndh(path, buf, bufsize, filesize);
     }
     return is_lzh_packed_ym(path, buf, bufsize, filesize);
 }
