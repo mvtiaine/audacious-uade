@@ -46,8 +46,7 @@ bool is_ym_magic(const char *p) noexcept {
 // depacked offset 12) is often emitted as near-literal bytes just after the 12-byte ICE! header.
 // Fast path: scan a small window for the literal. But interleaved control bytes can split the
 // magic, so fall back to depacking and checking the real SNDH header. To avoid false positives
-// on arbitrary ICE! archives, the depack path only runs for .sndh / sndh.* filenames and only
-// when the whole file is available (large files may be truncated to the probe window).
+// on arbitrary ICE! archives, the fallback only runs for .sndh / sndh.* filenames.
 bool is_sndh_filename(const char *path) noexcept {
     if (!path) return false;
     string base = split(path, "/").back();
@@ -55,7 +54,7 @@ bool is_sndh_filename(const char *path) noexcept {
     return ends_with(base, ".sndh") || starts_with(base, "sndh.");
 }
 
-bool is_ice_packed_sndh(const char *path, const char *buf, size_t bufsize, size_t filesize) noexcept {
+bool is_ice_packed_sndh(const char *path, const char *buf, size_t bufsize, size_t /*filesize*/) noexcept {
     constexpr size_t header = 12; // "ICE!" + packed size + original size
     constexpr size_t window = 32; // observed "SNDH" at offset 0x14-0x16
     if (bufsize > header + 4) {
@@ -64,24 +63,31 @@ bool is_ice_packed_sndh(const char *path, const char *buf, size_t bufsize, size_
             if (memcmp(buf + i, "SNDH", 4) == 0) return true;
         }
     }
-    // fast path missed; depack and verify the actual SNDH header
+    // fast path missed (control bytes can split the magic); only .sndh files are candidates
     if (!is_sndh_filename(path)) return false;
-    if (filesize > MAX_PACKED_FILE_SIZE) return false; // buffer may be truncated, can't depack reliably
     auto *src = const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(buf));
+    const long packedsize = ice_24_packedsize(src);
     const long origsize = ice_24_origsize(src);
-    if (origsize <= 16 || static_cast<size_t>(origsize) > MAX_DECOMPRESSED_SIZE) return false;
-    auto *out = static_cast<char *>(AtariAudioMalloc(static_cast<size_t>(origsize)));
-    if (!out) return false;
-    const long csize = ice_24_depack(src, reinterpret_cast<unsigned char *>(out));
-    const bool ok = csize == origsize && is_sndh_magic(out);
-    AtariAudioFree(out);
-    return ok;
+    // ICE! depacks backwards from the end of the packed stream, so the SNDH header (depacked
+    // offset 0) is produced last and is only recoverable when the whole packed payload is in the
+    // buffer. If it is, depack and verify; if the buffer is truncated we cannot verify, so trust
+    // the .sndh extension.
+    if (packedsize > 0 && static_cast<size_t>(packedsize) <= bufsize
+        && origsize > 16 && static_cast<size_t>(origsize) <= MAX_DECOMPRESSED_SIZE) {
+        auto *out = static_cast<char *>(AtariAudioMalloc(static_cast<size_t>(origsize)));
+        if (!out) return false;
+        const long csize = ice_24_depack(src, reinterpret_cast<unsigned char *>(out));
+        const bool ok = csize == origsize && is_sndh_magic(out);
+        AtariAudioFree(out);
+        return ok;
+    }
+    return true; // truncated: cannot verify, trust the .sndh extension
 }
 
 // LZH is real LZ compression so the magic is not visible in the packed stream; depack and
 // verify the payload actually starts with a YM magic. The generic -lh5- header alone matches
-// arbitrary LZH archives, so only attempt this for .ym / ym.* filenames, and only when the
-// whole file is available (large files may be truncated to the probe window).
+// arbitrary LZH archives, so only attempt this for .ym / ym.* filenames. If the file is larger
+// than the probe window it is truncated and cannot be verified, so trust the extension.
 bool is_ym_filename(const char *path) noexcept {
     if (!path) return false;
     string base = split(path, "/").back();
@@ -91,8 +97,10 @@ bool is_ym_filename(const char *path) noexcept {
 
 bool is_lzh_packed_ym(const char *path, const char *buf, size_t bufsize, size_t filesize) noexcept {
     if (!is_ym_filename(path)) return false;
-    if (filesize > MAX_PACKED_FILE_SIZE) return false; // buffer may be truncated, can't depack reliably
     if (!LzhDepacker::IsLzhPacked(buf, static_cast<uint32_t>(bufsize))) return false;
+    // if the file is larger than the probe window it is truncated and cannot be depacked
+    // reliably; trust the .ym extension instead
+    if (filesize > MAX_PACKED_FILE_SIZE) return true;
     if (static_cast<uint32_t>(*reinterpret_cast<const le_uint32_t *>(buf + 11)) > MAX_DECOMPRESSED_SIZE) return false; // sanity cap on decompressed size
     LzhDepacker lzh;
     uint32_t outsize = 0;
