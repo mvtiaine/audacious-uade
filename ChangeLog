@@ -1,6 +1,8 @@
 0.15-dev
 - Implement Farbrausch's V2 synthesizer / .v2m support (https://github.com/spheenik/v2redux/)
 --  Note: no songdb data yet
+- Implement AtariAudio support (https://github.com/arnaud-carre/AtariAudio)
+--  Note: no songdb data yet
 - Player updates:
 --  Detect Flextrax and Mod's Grave MODs
 --  it2play: update to latest git (dbbfdd0)

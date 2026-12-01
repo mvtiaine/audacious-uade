@@ -259,6 +259,10 @@ static constexpr const char *exts[] = {
 #if PLAYER_v2redux
     "v2m", // V2 synthesizer (Farbrausch)
 #endif
+#if PLAYER_atariaudio
+    "sndh", // Atari ST SNDH
+    "ym", // Atari ST YM
+#endif
 #if PLAYER_libopenmpt
     // from Tables.cpp
     "mptm", // OpenMPT

@@ -5,6 +5,7 @@ The following software is vendored here:
 - SimpleBinStream.h 1.0.4 (MIT) - https://github.com/shaovoon/simplebinstream
 - xxHash v0.8.4 (BSD-2-Clause) - https://github.com/Cyan4973/xxHash
 
+- AtariAudio 1.31 (MIT) - https://github.com/arnaud-carre/AtariAudio
 - ft2play (39af5cc) (BSD-3-Clause) - https://github.com/8bitbubsy/ft2play
 - HivelyTracker 1.9 (BSD-3-Clause) - https://github.com/pete-gordon/hivelytracker
 - it2play (dbbfdd0) (BSD-3-Clause) - https://github.com/8bitbubsy/it2play

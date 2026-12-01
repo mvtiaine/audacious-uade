@@ -58,6 +58,11 @@ static constexpr const char *plugin_copyright =
 "V2 code written 2000-2008 by Tammo \"kb\" Hinrichs (CC-PDM-1.0)\n"
 "\n"
 #endif
+#if PLAYER_atariaudio
+"AtariAudio 1.31 (MIT)\n"
+"Copyright (c) 2026, Arnaud Carre\n"
+"\n"
+#endif
 #if PLAYER_libopenmpt
 "libopenmpt " OPENMPT_API_VERSION_STRING " (BSD-3-Clause)\n"
 "https://lib.openmpt.org/libopenmpt/\n"
