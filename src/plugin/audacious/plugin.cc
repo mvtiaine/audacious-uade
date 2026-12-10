@@ -234,8 +234,8 @@ common::SongEnd precalc_song_end(
 Info make_info(const player::Player player, const songdb::Info &info) {
     return Info {
         player,
-        info.modinfo->format,
-        info.modinfo->channels,
+        info.modinfo ? info.modinfo->format : "",
+        info.modinfo ? info.modinfo->channels : 0,
         info.min_subsong(),
         info.max_subsong(),
         info.subsongs,
